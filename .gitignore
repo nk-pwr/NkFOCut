@@ -1,0 +1,14 @@
+# macOS / 编辑器
+.DS_Store
+**/.DS_Store
+*.swp
+*~
+*.log
+
+# Python / 构建产物
+__pycache__/
+*.pyc
+.pytest_cache/
+.pio/
+.vscode/
+firmware/build_tests/
