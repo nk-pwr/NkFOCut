@@ -1,3 +1,7 @@
+<p>
+  <a href="./CDC_Protocol.md">English</a> | <strong>简体中文</strong>
+</p>
+
 # 上位机 ⇄ ESP32-S3 USB CDC 控制协议与统一输入接口契约
 
 > **本文件描述 NᵏFOCut 公开最小 Demo 中，上位机与 ESP32-S3 之间的 `@NFOCUT` USB CDC 文本协议、逻辑键位编号与标准 USB HID 映射契约。**

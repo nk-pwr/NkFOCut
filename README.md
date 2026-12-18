@@ -1,9 +1,13 @@
 <div align="center">
 
+<p>
+  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
+</p>
+
 <h1>N<sup>k</sup> FOCut</h1>
 
 <p>
-  <strong>ESP32-S3 + SimpleFOC 力反馈飞轮 · 无屏紧凑视频剪辑控台（技术架构与最小可编译结合层）</strong>
+  <strong>ESP32-S3 + SimpleFOC Force-Feedback Jog Wheel · Screenless Compact Video Editing Console (Architecture &amp; Minimal Compilable Integration Layer)</strong>
 </p>
 
 <p>
@@ -15,41 +19,41 @@
 </p>
 
 <p>
-  <a href="#architecture">技术架构</a> •
-  <a href="#quickstart">最小 Demo</a> •
-  <a href="#hardware-reference">原型参考</a> •
-  <a href="./docs/上位机CDC控制协议.md">CDC 协议</a> •
-  <a href="./THIRD_PARTY_NOTICES.md">致谢与引用</a> •
-  <a href="mailto:1993657030@qq.com"><strong>📮 联系作者</strong></a>
+  <a href="#architecture">Architecture</a> •
+  <a href="#quickstart">Minimal Demo</a> •
+  <a href="#hardware-reference">Hardware Reference</a> •
+  <a href="./docs/CDC_Protocol.md">CDC Protocol</a> •
+  <a href="./THIRD_PARTY_NOTICES.md">Third-Party Notices</a> •
+  <a href="mailto:1993657030@qq.com"><strong>📮 Contact</strong></a>
 </p>
 
 <br />
 
-<img src="./assets/hero_nfocut.jpg" alt="NᵏFOCut 外观视觉预览" width="100%" />
+<img src="./assets/hero_nfocut.jpg" alt="NᵏFOCut visual preview" width="100%" />
 
 </div>
 
 <br />
 
-> **项目说明**：**NᵏFOCut** 是由作者个人独立设计开发的桌面力反馈剪辑控台，目前处于**首版打样与整机验证阶段（暂未批量生产）**。本仓库（`Apache-2.0`）提供一套**可编译的最小结合层 Demo**，分享如何将「**SimpleFOC 无刷力反馈飞轮** + **13 键机械轴与双 EC11 标准 USB HID** + **官方 DaVinci Resolve Scripting API 上位机桥接**」低延迟地整合在同一颗 ESP32-S3 上。  
-> **未公开部分**：由于后期计划由作者个人小批量制作与售卖成品，**3D 结构模型、PCB 生产文件与 BOM、核心手感反馈调教算法与参数、整机深度定制细节**暂不公开。  
-> **交流与预定**：等样机装调完成后，如果你对成品感兴趣想**提前预定**，或者对软硬件实现有想法想**一起探讨交流**，欢迎提 GitHub Issue、发邮件或加微信联系我：邮箱 **`1993657030@qq.com`**，微信 **`Nagisakaoru_001`**。
+> **Project Scope**: **NᵏFOCut** is an independent personal desktop force-feedback editing console currently in **first-revision prototyping and full-unit validation (not yet in mass production)**. This repository (`Apache-2.0`) provides a **compilable minimal integration demo** showing how to combine a **SimpleFOC brushless force-feedback jog wheel**, a **13-key mechanical keypad + dual EC11 encoders over Standard USB HID**, and the **official DaVinci Resolve Scripting API** on a single ESP32-S3 without blocking.  
+> **Non-Public Parts**: As small-batch finished units are planned by the author later, **3D enclosure models, PCB manufacturing files/BOM, proprietary haptic tuning algorithms/parameters, and production-specific details** are not included in this repository.  
+> **Contact & Pre-order Interest**: Once prototype assembly and tuning are complete, if you are interested in **pre-ordering a finished unit** or discussing the hardware/software design, feel free to open a GitHub Issue or reach out via Email **`1993657030@qq.com`** or WeChat **`Nagisakaoru_001`**.
 
 ---
 
-## ✨ 外观与交互预览
+## ✨ Visual & Interaction Preview
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="./assets/detail_workspace.jpg" alt="桌面剪辑工作流渲染预览" width="100%" />
+      <img src="./assets/detail_workspace.jpg" alt="Compact desktop editing workflow render preview" width="100%" />
       <br />
-      <sub><strong>紧凑桌面剪辑工作流（渲染预览）</strong><br />无屏极简交互，专注时间轴盲操与手感反馈</sub>
+      <sub><strong>Compact Desktop Editing Workflow (Render Preview)</strong><br />Screenless minimal layout focused on eyes-free timeline control and tactile feedback</sub>
     </td>
     <td width="50%" align="center">
-      <img src="./assets/detail_knobs.jpg" alt="三旋钮高度阶梯与 CNC 飞轮视觉预览" width="100%" />
+      <img src="./assets/detail_knobs.jpg" alt="Three-knob height step and CNC flywheel visual preview" width="100%" />
       <br />
-      <sub><strong>CNC 铝合金飞轮 + 三旋钮阶梯（渲染预览）</strong><br />支持 JOG / SHTL / SCRL 多模式触觉与分区灯环</sub>
+      <sub><strong>CNC Aluminum Flywheel + Stepped Knobs (Render Preview)</strong><br />Supports JOG / SHTL / SCRL haptic modes and zoned RGB rings</sub>
     </td>
   </tr>
 </table>
@@ -57,27 +61,27 @@
 ---
 
 <a id="architecture"></a>
-## ⚙️ 它是怎么实现的？
+## ⚙️ How It Works
 
-NᵏFOCut 的核心工程问题在于：如何让**高刷新率电机闭环控制（>1 kHz，双核隔离运行）**、**13 键与双 EC11 消抖采样**、**标准 USB HID 低延迟上报**以及**宿主机剪辑软件状态同步**在同一颗 ESP32-S3 上互不阻塞地协同工作：
+The core engineering challenge of **NᵏFOCut** is running **high-rate closed-loop motor control (>1 kHz, pinned to Core 0)**, **13-key + dual-EC11 debounced scanning**, **low-latency Standard USB HID reporting**, and **host NLE context synchronization** concurrently on a single ESP32-S3 without blocking:
 
 ```mermaid
 flowchart LR
-    subgraph HW["硬件输入与执行层"]
-        M["FOC 力反馈飞轮<br/>(C2208 + MT6701 SSI)"]
-        K["13 键机械轴键区<br/>(4×4 矩阵 / 外部串口位图)"]
-        E["双 EC11 编码器"]
+    subgraph HW["Hardware Input & Actuation"]
+        M["FOC Force-Feedback Flywheel<br/>(C2208 + MT6701 SSI)"]
+        K["13-Key Mechanical Keypad<br/>(4×4 Matrix / External UART Bitmap)"]
+        E["Dual EC11 Encoders"]
     end
 
-    subgraph MCU["ESP32-S3 双核结合层 (最小 Demo)"]
-        C0["Core 0: SimpleFOC 基础闭环<br/>(JOG / SHTL / SCRL 力矩输出)"]
-        BUS["Core 1: input_bus / ec11<br/>& keymap_hid 动作映射"]
-        USB["原生 USB 复合设备<br/>标准 HID (键/鼠/媒体) + @NFOCUT CDC"]
+    subgraph MCU["ESP32-S3 Dual-Core Integration (Minimal Demo)"]
+        C0["Core 0: SimpleFOC Closed-Loop<br/>(JOG / SHTL / SCRL Torque Output)"]
+        BUS["Core 1: input_bus / ec11<br/>& keymap_hid Action Mapper"]
+        USB["Native USB Composite Device<br/>Standard HID (KB/Mouse/Media) + @NFOCUT CDC"]
     end
 
-    subgraph HOST["宿主机桥接层"]
-        CLI["Python CDC 客户端<br/>(host/cdc_client_example.py)"]
-        NLE["DaVinci Resolve<br/>官方 Scripting API"]
+    subgraph HOST["Host Bridge"]
+        CLI["Python CDC Client<br/>(host/cdc_client_example.py)"]
+        NLE["DaVinci Resolve<br/>Official Scripting API"]
     end
 
     M <--> C0
@@ -85,29 +89,30 @@ flowchart LR
     K --> BUS
     E --> BUS
     BUS --> USB
-    USB <-->|"USB CDC @NFOCUT 文本协议"| CLI <--> NLE
+    USB <-->|"USB CDC @NFOCUT Text Protocol"| CLI <--> NLE
 ```
 
-### 三大模块如何结合？
-1. **Core 0 实时电机闭环**：基于 `SimpleFOC` + `SimpleFOCDrivers` 跑通 `MT6701` 磁编码器（SSI）角度读取与基础力矩闭环（`JOG` 棘轮 / `SHTL` 回中 / `SCRL` 阻尼），独立钉在 Core 0 运行，不被 USB 与按键扫描阻塞。
-2. **Core 1 统一输入与标准 USB HID**：通过纯 C99、与硬件解耦的 [`input_bus`](./firmware/src/input_bus.h)、[`ec11`](./firmware/src/ec11.h) 与 [`keymap_hid`](./firmware/src/keymap_hid.h) 完成消抖、格雷码解码与动作映射，直接走 ESP32-S3 原生 TinyUSB 复合标准 HID（键盘 + 鼠标滚轮 + 媒体键），全平台免驱。
-3. **USB CDC + 官方 DaVinci Resolve Scripting API**：通过同路隔离的 `@NFOCUT` 文本协议（见 [`docs/上位机CDC控制协议.md`](./docs/上位机CDC控制协议.md)）完成探活、诊断查询与飞轮模式切换，并演示如何接入黑魔方官方 Scripting API 读取当前时间线状态（见 [`host/cdc_client_example.py`](./host/cdc_client_example.py)）。
+### Three-Layer Integration
+1. **Core 0 Real-Time Motor Loop**: Uses `SimpleFOC` + `SimpleFOCDrivers` to read the `MT6701` magnetic encoder (SSI) and run basic torque modes (`JOG` detents / `SHTL` spring-return / `SCRL` viscous damping), pinned to Core 0 so USB and key scanning never stall motor control.
+2. **Core 1 Unified Input & Standard USB HID**: Hardware-agnostic pure C99 modules ([`input_bus`](./firmware/src/input_bus.h), [`ec11`](./firmware/src/ec11.h), and [`keymap_hid`](./firmware/src/keymap_hid.h)) handle debouncing, Gray-code decoding, and action mapping, driving ESP32-S3 native TinyUSB composite Standard HID (Keyboard + Mouse wheel + Consumer Control) driver-free across OSes.
+3. **USB CDC + Official DaVinci Resolve Scripting API**: An isolated `@NFOCUT` text protocol over `USBCDC(0)` (see [`docs/CDC_Protocol.md`](./docs/CDC_Protocol.md)) handles health checks, diagnostics, and flywheel mode switching, while [`host/cdc_client_example.py`](./host/cdc_client_example.py) demonstrates querying active timeline state via Blackmagic Design's official Scripting API.
 
 ---
 
 <a id="quickstart"></a>
-## 🚀 快速开始（最小 Demo 编译与单测）
+## 🚀 Quick Start (Minimal Demo Build & Unit Tests)
 
-详细说明请查阅 [`firmware/README.md`](./firmware/README.md) 与 [`host/README.md`](./host/README.md)：
+See [`firmware/README.md`](./firmware/README.md) and [`host/README.md`](./host/README.md) for full details:
 
 ```bash
-# 1. 在 macOS / Linux 宿主机运行纯 C99 核心模块单元测试（免硬件）
+# 1. Run pure-C99 core module unit tests on macOS / Linux (no hardware required)
 make -C firmware test
 
-# 2. 使用 PlatformIO 编译 ESP32-S3 最小结合层固件（请先按你的连线修改 board_pins_example.h）
+# 2. Build the ESP32-S3 minimal integration firmware with PlatformIO
+#    (Update board_pins_example.h first to match your wiring)
 cd firmware && pio run
 
-# 3. 运行上位机最小 CDC + DaVinci Resolve API 通信示例
+# 3. Run the minimal host CDC + DaVinci Resolve API bridge example
 pip install pyserial
 python3 host/cdc_client_example.py --port /dev/cu.usbmodem1101 --mode JOG
 ```
@@ -115,53 +120,57 @@ python3 host/cdc_client_example.py --port /dev/cu.usbmodem1101 --mode JOG
 ---
 
 <a id="hardware-reference"></a>
-## 🧩 硬件选型与原型参考
+## 🧩 Hardware Selection & Prototype Reference
 
 <details>
-<summary><strong>点击展开：桌面原理验证参考成品模块（无需自画驱动板）</strong></summary>
+<summary><strong>Expand: Off-the-shelf modules for desktop proof-of-concept (no custom PCB required)</strong></summary>
 
 <br />
 
-如仅需在桌面搭建基础 FOC 力反馈飞轮与软件联调原型，可参考以下市售通用模块（请根据你自己的开发板在 `firmware/src/board_pins_example.h` 中配置实际引脚）：
+To build a benchtop FOC flywheel and software integration prototype, you can use the following off-the-shelf modules (adjust GPIO macros in `firmware/src/board_pins_example.h` to match your wiring):
 
-| 模块 | 型号 / 规格 | 获取方式 |
+| Module | Model / Spec | Availability |
 |---|---|---|
-| **无刷电机 + 磁编码器总成** | `C2208-100T` 120KV 7 极对无刷云台电机 + `MT6701` 磁编码器板 | 市售通用成品总成 |
-| **FOC 驱动成品板** | `SimpleFOC Mini`（`MS8313`，3PWM + EN） | 市售通用成品驱动板 |
-| **主控开发板** | `ESP32-S3-N16R8`（原生 USB OTG + CDC） | 市售通用开发板 |
-| **机械轴键区与旋钮** | 任意 `4×4` 矩阵 13 键机械轴板 + 2 颗标准 `EC11` 旋转编码器 | 接入 `input_bus` 与 `ec11` |
+| **Brushless Motor + Magnetic Encoder** | `C2208-100T` 120KV 7-pole-pair gimbal motor + `MT6701` encoder board | Off-the-shelf assembly |
+| **FOC Driver Board** | `SimpleFOC Mini` (`MS8313`, 3PWM + EN) | Off-the-shelf driver board |
+| **MCU Dev Board** | `ESP32-S3-N16R8` (Native USB OTG + CDC) | Off-the-shelf dev board |
+| **Mechanical Keypad & Encoders** | Any `4×4` matrix 13-key keypad + 2 standard `EC11` rotary encoders | Wired to `input_bus` & `ec11` |
 
 </details>
 
 <details>
-<summary><strong>点击展开：仓库目录结构</strong></summary>
+<summary><strong>Expand: Repository Structure</strong></summary>
 
 <br />
 
 ```text
-├── assets/                          # README 展示预览图
+├── assets/                          # README visual previews
 ├── docs/
-│   └── 上位机CDC控制协议.md          # @NFOCUT 跨端 USB CDC 协议与标准 HID 映射契约
+│   ├── CDC_Protocol.md              # @NFOCUT USB CDC protocol & Standard HID mapping (EN)
+│   └── 上位机CDC控制协议.md          # @NFOCUT USB CDC protocol & Standard HID mapping (ZH)
 ├── firmware/
-│   ├── README.md                    # 最小 Demo 编译、示例引脚配置与单测指南
-│   ├── platformio.ini               # ESP32-S3 + SimpleFOC 最小可编译环境配置
-│   ├── pio_usb_fs.py                # 跨平台补齐 Arduino-ESP32 USB 库 FS 头文件脚本
-│   ├── Makefile                     # 宿主机纯 C99 单元测试入口
-│   ├── src/                         # main.cpp + board_pins_example.h + 4 个纯 C99 核心模块
-│   └── tests/                       # 宿主机单元测试（ec11 / input_bus / keymap_hid / cdc_proto）
+│   ├── README.md                    # Minimal demo build, pin config & unit test guide (EN)
+│   ├── README.zh-CN.md              # Minimal demo build, pin config & unit test guide (ZH)
+│   ├── platformio.ini               # ESP32-S3 + SimpleFOC minimal build environment
+│   ├── pio_usb_fs.py                # Cross-platform FS.h include helper for Arduino-ESP32 USB
+│   ├── Makefile                     # Host pure-C99 unit test entry
+│   ├── src/                         # main.cpp + board_pins_example.h + 4 pure-C99 core modules
+│   └── tests/                       # Host unit tests (ec11 / input_bus / keymap_hid / cdc_proto)
 ├── host/
-│   ├── README.md                    # 上位机依赖与 Resolve Scripting API 配置说明
-│   └── cdc_client_example.py        # 最小 @NFOCUT CDC 收发与 Resolve 时间线联动示例
+│   ├── README.md                    # Host dependencies & Resolve Scripting API setup (EN)
+│   ├── README.zh-CN.md              # Host dependencies & Resolve Scripting API setup (ZH)
+│   └── cdc_client_example.py        # Minimal @NFOCUT CDC + Resolve timeline bridge example
 ├── LICENSE                          # Apache License 2.0
-└── THIRD_PARTY_NOTICES.md           # 上游开源项目与致谢清单
+├── README.zh-CN.md                  # Chinese README
+└── THIRD_PARTY_NOTICES.md           # Upstream open-source projects & acknowledgements
 ```
 
 </details>
 
 ---
 
-## 📜 开源协议、致谢与联系
+## 📜 License, Acknowledgements & Contact
 
-- 本仓库公开内容采用 **Apache License 2.0**（见 [`LICENSE`](./LICENSE)），允许学习、参考与基于公开接口的二次开发，**不授予 `NᵏFOCut` 商标与产品名称使用权**。
-- 所有上游开源依赖与致谢完整列于 [**`THIRD_PARTY_NOTICES.md`**](./THIRD_PARTY_NOTICES.md)。
-- 交流、技术探讨或成品发售/预定意向，欢迎提 Issue 或联系作者：邮箱 **`1993657030@qq.com`**，微信 **`Nagisakaoru_001`**。
+- Publicly released files in this repository are licensed under **Apache License 2.0** (see [`LICENSE`](./LICENSE)), permitting study, reference, and derivative development based on the public interfaces. **Trademark and product-name rights to `NᵏFOCut` are not granted.**
+- All upstream open-source dependencies and credits are listed in [**`THIRD_PARTY_NOTICES.md`**](./THIRD_PARTY_NOTICES.md).
+- For technical discussion, feedback, or pre-order inquiries, please open an Issue or contact: Email **`1993657030@qq.com`**, WeChat **`Nagisakaoru_001`**.

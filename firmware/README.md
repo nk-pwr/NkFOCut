@@ -1,33 +1,37 @@
-# NᵏFOCut 最小可编译结合层固件（ESP32-S3 Demo）
+<p>
+  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
+</p>
 
-本目录提供一套**可编译、可做宿主机单测**的最小结合层参考工程，用于展示如何在一颗 `ESP32-S3` 上同时整合：
+# NᵏFOCut Minimal Compilable Integration Firmware (ESP32-S3 Demo)
 
-1. **Core 0**：`SimpleFOC` + `SimpleFOCDrivers`（`MT6701` SSI 磁编码器）基础力矩闭环（`JOG` / `SHTL` / `SCRL` 基础演示公式）；
-2. **Core 1**：纯 C99 硬件解耦输入栈（`input_bus` + `ec11` + `keymap_hid`）→ ESP32-S3 原生 **标准 USB HID 复合设备**（Keyboard + Mouse + Consumer Control）；
-3. **Core 1**：`USBCDC(0)` `@NFOCUT` 双向文本控制协议（`cdc_proto`），用于上位机探活、诊断与官方 DaVinci Resolve Scripting API 联动。
+This directory provides a **compilable, host-unit-testable** minimal integration reference showing how to combine on a single `ESP32-S3`:
 
-> **边界说明**：本 Demo 仅包含基础结合层骨架与教科书级力矩演示，不包含量产版自适应手感算法、齿槽补偿标定、温升保护调教及私有硬件接线定义。
+1. **Core 0**: `SimpleFOC` + `SimpleFOCDrivers` (`MT6701` SSI magnetic encoder) basic torque closed-loop (`JOG` / `SHTL` / `SCRL` textbook formulas);
+2. **Core 1**: Pure-C99 hardware-agnostic input stack (`input_bus` + `ec11` + `keymap_hid`) → ESP32-S3 native **Standard USB HID Composite** (Keyboard + Mouse + Consumer Control);
+3. **Core 1**: `USBCDC(0)` `@NFOCUT` bidirectional text control protocol (`cdc_proto`) for host liveness checks, diagnostics, and official DaVinci Resolve Scripting API integration.
+
+> **Scope Note**: This demo only covers the minimal integration skeleton and textbook torque formulas; production adaptive haptics, cogging calibration, thermal derating, and private hardware pinouts are excluded.
 
 ---
 
-## 1. 免硬件运行宿主机 C99 单元测试
+## 1. Run Pure-C99 Host Unit Tests (No Hardware Required)
 
-4 个核心逻辑模块（`ec11.c` / `input_bus.c` / `keymap_hid.c` / `cdc_proto.c`）完全不依赖 Arduino 或 FreeRTOS，可直接在 macOS / Linux 上验证：
+The 4 core logic modules (`ec11.c` / `input_bus.c` / `keymap_hid.c` / `cdc_proto.c`) have zero Arduino or FreeRTOS dependencies and can be tested directly on macOS / Linux:
 
 ```bash
 make test
 ```
 
-## 2. 使用 PlatformIO 编译 ESP32-S3 最小 Demo
+## 2. Build the ESP32-S3 Minimal Demo with PlatformIO
 
-1. 先打开 [`src/board_pins_example.h`](./src/board_pins_example.h)，按你的桌面开发板实际接线修改 GPIO 宏；
-   - 如果你只想先在空开发板上验证 **标准 USB HID + `@NFOCUT` CDC 协议**，可把 `DEMO_ENABLE_FOC` 改为 `0`；
-   - 如果你已接好 `4×4` 机械键矩阵，把 `DEMO_ENABLE_MATRIX` 改为 `1` 并填入你的行/列引脚。
-2. 执行编译与烧录：
+1. Open [`src/board_pins_example.h`](./src/board_pins_example.h) and update the GPIO macros to match your bench wiring:
+   - To verify **Standard USB HID + `@NFOCUT` CDC** on a bare dev board first, set `DEMO_ENABLE_FOC` to `0`;
+   - If you have wired a `4×4` mechanical key matrix, set `DEMO_ENABLE_MATRIX` to `1` and fill in your row/column GPIOs.
+2. Build and flash:
 
 ```bash
 pio run
 pio run -t upload
 ```
 
-> 烧录后电脑端会自动识别为一个标准 USB 复合设备（键盘 + 鼠标滚轮 + 媒体键）以及一个 USB CDC 虚拟串口，可用 [`../host/cdc_client_example.py`](../host/cdc_client_example.py) 立即测试通信。
+> After flashing, your computer will enumerate a Standard USB composite device (Keyboard + Mouse wheel + Media keys) and a USB CDC serial port, ready to test with [`../host/cdc_client_example.py`](../host/cdc_client_example.py).

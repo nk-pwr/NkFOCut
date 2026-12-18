@@ -1,23 +1,23 @@
-# Third-Party Notices & Credits（参考与致谢）
+# Third-Party Notices & Credits
 
-**NᵏFOCut** 的原型验证与基础结合层架构站在以下优秀的开源项目与社区经验之上，在此向原作者致以诚挚感谢：
+The prototype validation and minimal integration architecture of **NᵏFOCut** build upon the following open-source projects and community work. Sincere thanks to all original authors and maintainers:
 
-## 1. 无刷电机 FOC 力反馈控制与参考架构
+## 1. Brushless Motor FOC Haptics & Reference Architecture
 - **SimpleFOC** (`simplefoc/Arduino-FOC`) — MIT License
   - GitHub: https://github.com/simplefoc/Arduino-FOC
-  - 用途：ESP32-S3 端无刷电机闭环角度与力矩基础控制。
+  - Usage: Closed-loop brushless motor angle and torque control on ESP32-S3.
 - **SimpleFOCDrivers** (`simplefoc/Arduino-FOC-drivers`) — MIT License
   - GitHub: https://github.com/simplefoc/Arduino-FOC-drivers
-  - 用途：MT6701 磁编码器（SSI）基础驱动支持。
-- **SmartKnob** (`scottbez1/smartknob`) — Apache-2.0 License（软件/电子）/ CC BY 4.0（结构）
+  - Usage: `MT6701` magnetic encoder (SSI) driver support.
+- **SmartKnob** (`scottbez1/smartknob`) — Apache-2.0 License (software/electronics) / CC BY 4.0 (mechanical)
   - GitHub: https://github.com/scottbez1/smartknob
-  - 说明：参考了无刷云台电机 + 磁编码器实现力反馈触觉旋钮的基础闭环架构思路。
+  - Note: Referenced for the general closed-loop haptic knob concept using a brushless gimbal motor and magnetic encoder.
 
-## 2. 上位机与剪辑软件官方接口
-- **DaVinci Resolve Scripting API**（Blackmagic Design 官方脚本接口）
-  - 说明：上位机通过官方本地 Scripting API 读取时间轴名称、播放头时间码与剪辑上下文状态，经 USB CDC 同步给硬件。
+## 2. Host & NLE Official Scripting Interface
+- **DaVinci Resolve Scripting API** (Official Blackmagic Design Scripting API)
+  - Note: The host bridge reads the active timeline name, playhead timecode, and editing context via the official local Scripting API and syncs state over USB CDC.
 
-## 3. 标准 USB HID 键盘参考
+## 3. Standard USB HID Keypad Reference
 - **Keyboard_nano** (`Jackadminx/Keyboard_nano`) — MIT License
   - GitHub: https://github.com/Jackadminx/Keyboard_nano
-  - 说明：参考了标准 USB HID 复合设备端点写法与按键上报思路；本仓库左区独立机械轴键区通过抽象输入总线接入主控。
+  - Note: Referenced for standard USB HID composite endpoint patterns and key reporting concepts; in this repository, the left-hand mechanical keypad feeds the controller through an abstract input bus.
